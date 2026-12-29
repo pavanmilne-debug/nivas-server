@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "redirects": [
+    { "source": "/erp", "destination": "/erp/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/erp/", "destination": "/erp/index.html" },
+    { "source": "/api/enquiries", "destination": "/api/index?route=enquiries" },
+    { "source": "/api/login", "destination": "/api/index?route=login" },
+    { "source": "/api/me", "destination": "/api/index?route=me" },
+    { "source": "/api/logout", "destination": "/api/index?route=logout" },
+    { "source": "/api/state", "destination": "/api/index?route=state" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "same-origin" }
+    ] }
+  ]
+}
