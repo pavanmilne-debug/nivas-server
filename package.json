@@ -1,11 +1,1 @@
-{
-  "name": "nivas-server",
-  "version": "1.0.1",
-  "private": true,
-  "type": "commonjs",
-  "scripts": {
-    "start": "node server.js",
-    "test": "node --test deployment.test.js"
-  },
-  "engines": { "node": ">=20" }
-}
+{"name":"nivas-server","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test","migrate:data":"node scripts/migrate-data.js"},"dependencies":{"@neon/config":"^1.20.1","@neon/env":"^2.2.2","@neondatabase/serverless":"^1.2.2"},"engines":{"node":">=20"}}

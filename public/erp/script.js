@@ -1,29 +1,35 @@
 const TODAY=new Date().toLocaleDateString('en-CA'),NEXT=new Date(+TODAY.slice(0,4),+TODAY.slice(5,7),1).toLocaleDateString('en-CA').slice(0,7),$=q=>document.querySelector(q),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),$$=n=>'₹'+(+n).toLocaleString('en-IN'),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
-const formatPeriod=v=>{
-  if(!/^\d{4}-\d{2}$/.test(String(v)))return esc(v);
-  const [year,month]=String(v).split('-').map(Number);
-  const day=Number(TODAY.slice(8,10)||1);
-  return new Date(year,month-1,day).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
-};
 const rows=(s,k)=>s.split(';').map((r,i)=>Object.fromEntries(r.split('|').map((v,j)=>[k.split(',')[j],isNaN(v)||v===''?v:+v]).concat([['id',i+1]])));
 function seed(){const S={
 props:rows('Gachibowli|Gachibowli, Hyderabad|Manager A;Madhapur|Madhapur, Hyderabad|Manager B','n,addr,mgr'),
-rooms:rows('1|101|9500|2;1|102|7800|2;1|103|7500|3;2|201|8200|3;2|202|8500|3','p,no,rent,beds'),
-res:rows('Arjun (demo)|9000000001|1|1|9500|16400|Verified|Active;Bharat (demo)|9000000002|1|2|9500|15000|Verified|Active;Charan (demo)|9000000003|2|1|7800|12000|Verified|Notice;Deepak (demo)|9000000004|3|1|7800|12000|Pending|Active;Esha (demo)|9000000005|4|1|8200|13000|Verified|Active;Farah (demo)|9000000006|5|1|8500|14000|Pending|Active','n,ph,r,b,rent,dep,kyc,st'),
-inv:rows('1|2026-12|Rent|9500|9500;2|2026-12|Rent|9500|4500;3|2026-12|Rent|7800|7800;4|2026-12|Rent|7800|0;5|2026-12|Rent|8200|8200;6|2026-12|Rent|8500|0','res,per,type,amt,paid'),
-pay:rows('1|9500|UPI|2026-12-03|101|Arjun (demo);2|4500|Cash|2026-12-04|101|Bharat (demo);3|7800|Bank|2026-12-05|102|Charan (demo);5|8200|UPI|2026-12-06|201|Esha (demo)','inv,amt,m,d,room,n'),
+rooms:rows('1|101|9500|2;1|102|7800|2;1|103|7500|3;2|201|8200|3;2|202|8500|3;2|203|8000|3','p,no,rent,beds'),
+res:rows('Arjun (demo)|9000000001|1|1|9500|16400|Verified|Active;Bharat (demo)|9000000002|1|2|9500|15000|Verified|Active;Charan (demo)|9000000003|2|1|7800|12000|Verified|Notice;Deepak (demo)|9000000004|3|1|7800|12000|Pending|Active;Esha (demo)|9000000005|4|1|8200|13000|Verified|Active;Farah (demo)|9000000006|5|1|8500|14000|Pending|Active;Gaurav (demo)|9000000107|3|3|7500|12000|Verified|Active;Hema (demo)|9000000108|4|3|8200|12000|Verified|Active;Ishaan (demo)|9000000109|5|2|8500|12000|Pending|Active;Jiya (demo)|9000000110|5|3|8500|14000|Verified|Active;Kabir (demo)|9000000111|6|1|8000|12000|Verified|Active;Meera (demo)|9000000112|6|2|8000|12000|Pending|Active','n,ph,r,b,rent,dep,kyc,st'),
+inv:rows('1|2026-12|Rent|9500|9500;2|2026-12|Rent|9500|4500;3|2026-12|Rent|7800|7800;4|2026-12|Rent|7800|0;5|2026-12|Rent|8200|8200;6|2026-12|Rent|8500|0;7|2026-12|Rent|7500|7500;8|2026-12|Rent|8200|3200;9|2026-12|Rent|8500|0;10|2026-12|Rent|8500|8500;11|2026-12|Rent|8000|0;12|2026-12|Rent|8000|4000','res,per,type,amt,paid'),
+pay:rows('1|9500|UPI|2026-12-03|101|Arjun (demo);2|4500|Cash|2026-12-04|101|Bharat (demo);3|7800|Bank|2026-12-05|102|Charan (demo);5|8200|UPI|2026-12-06|201|Esha (demo);7|7500|UPI|2026-12-12|103|Gaurav (demo);8|3200|Cash|2026-12-13|201|Hema (demo);10|8500|Bank|2026-12-14|202|Jiya (demo);12|4000|UPI|2026-12-15|203|Meera (demo)','inv,amt,m,d,room,n'),
 exp:rows('2026-12-02|Internet|Utilities|1|1799|Paid;2026-12-05|Water|Utilities|2|1200|Paid;2026-12-10|Groceries|Food|1|8400|Paid;2026-12-15|Staff pay|Salary|1|12000|Paid','d,t,cat,p,amt,st'),
 book:rows('Guest One|4|2|2027-01-02|2000|Confirmed;Guest Two|3|2|2027-01-05|2000|Confirmed;Guest Three|2|2|2027-01-10|1000|Pending','n,r,b,date,token,st'),
-tick:rows('Fan not working|1|Electrical|Low|In Progress|Technician;Bathroom leak|4|Plumbing|High|Open|','t,r,cat,pri,st,who'),
-meter:rows('1|1420|1488|Pending;2|900|952|Pending;4|700|745|Billed;5|500|538|Billed','r,prev,cur,st'),
-task:rows('Common area sweep|1|Staff A|1|2026-12-28;Washroom cleaning|1|Staff B|2|2026-12-26;Kitchen deep clean|2|Staff C|7|2026-12-28;Terrace|2|Staff A|1|2026-12-27','t,p,who,every,last'),
-vis:rows('Visitor A|1|Family|10:15|11:30;Visitor B|5|Delivery|14:05|','n,res,why,in,out'),
+tick:rows('Fan not working|1|Electrical|Low|In Progress|Nikhil Varma;Bathroom leak|4|Plumbing|High|Open|Meera Shah;Air-conditioning filter|6|Maintenance|Medium|Open|Varun Das;Door closer loose|5|Safety|Low|Resolved|Sana Ahmed','t,r,cat,pri,st,who'),
+meter:rows('1|1420|1488|Pending;2|900|952|Pending;4|700|745|Billed;5|500|538|Billed;6|120|155|Pending','r,prev,cur,st'),
+task:rows('Common area sweep|1|Devika Rao|1|2026-12-29;Washroom cleaning|1|Devika Rao|2|2026-12-26;Kitchen deep clean|2|Meera Shah|7|2026-12-28;Terrace|2|Meera Shah|1|2026-12-29;Room 203 turnover|2|Varun Das|1|2026-12-28;Lobby glass|1|Nikhil Varma|7|2026-12-25','t,p,who,every,last'),
+vis:rows('Visitor A|1|Family|10:15|11:30;Visitor B|5|Delivery|14:05|;Visitor C|8|Family|16:10|;Courier partner|11|Parcel delivery|17:20|','n,res,why,in,out'),
 meals:'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'.split(',').map(d=>({d,B:'Idli',L:'Rice, dal, curry',D:'Roti, sabzi'})),
-plates:{B:5,L:4,D:6},block:{},exits:{3:{date:'2027-01-05',why:'Job relocation'}},done:[],log:[{d:TODAY,who:'System',cat:'System',m:'Demo data loaded'}]};return S}
+plates:{B:14,L:12,D:10},block:{},exits:{3:{date:'2027-01-05',why:'Job relocation'}},
+done:[{n:'Anika (demo)',f:7800,ref:'DEMO-REF-104',d:'2026-11-28',res:13}],
+leave:[{id:1,res:8,from:'2026-12-31',to:'2027-01-02',why:'Family visit',st:'Pending'},{id:2,res:12,from:'2026-12-30',to:'2026-12-31',why:'Personal work',st:'Approved'}],
+roll:{[TODAY]:{1:'In',2:'In',3:'Out',4:'In',5:'In',6:'In',7:'In',8:'Out',9:'In',10:'In',11:'In'}},
+rate:[{id:1,m:'Breakfast',n:5,d:TODAY},{id:2,m:'Breakfast',n:4,d:TODAY},{id:3,m:'Lunch',n:4,d:TODAY},{id:4,m:'Lunch',n:5,d:TODAY},{id:5,m:'Dinner',n:4,d:TODAY},{id:6,m:'Dinner',n:5,d:TODAY}],
+parcel:[{id:1,res:8,from:'BlueDart',d:TODAY,st:'Waiting'},{id:2,res:11,from:'Amazon',d:TODAY,st:'Waiting'},{id:3,res:10,from:'Courier desk',d:TODAY,st:'Collected'}],
+note:[{d:TODAY,t:'Water tank maintenance',m:'Water supply pauses 10:00–11:00 on Saturday. Please store what you need.'},{d:TODAY,t:'Community dinner',m:'Join us in the dining hall at 7:30 PM this Friday.'},{d:TODAY,t:'Visitor check-in',m:'Please register all guests at the front desk.'}],
+stock:rows('Mattresses|1|4|2;Bedsheets|1|18|10;Keycards|1|9|5;Cleaning supplies|2|2|5;Gas cylinders|2|1|2;Pantry staples|2|14|6','n,p,qty,min'),
+inc:rows('Water seepage near room 201|2|High|2026-12-28|Open;Generator service completed|1|Low|2026-12-26|Resolved','t,p,sev,d,st'),
+staff:rows('Devika Rao|Housekeeper|1|18000|Present;Arjun Nair|Cook|1|22000|Present;Rohan Das|Security guard|1|20000|On leave;Kavya Menon|Front desk|1|24000|Present;Nikhil Varma|Maintenance technician|1|26000|Present;Meera Shah|Housekeeper|2|18000|Present;Kabir Singh|Cook|2|22000|Present;Sana Ahmed|Security guard|2|20000|Present;Ishita Rao|Front desk|2|24000|Present;Varun Das|Maintenance technician|2|26000|On leave','n,job,p,pay,st'),
+vendor:[{id:1,n:'ClearFlow Services',job:'Water systems',ph:'9000000201',p:2},{id:2,n:'BrightLine Electrical',job:'Electrical repairs',ph:'9000000202',p:1},{id:3,n:'FreshCart Supplies',job:'Pantry and housekeeping',ph:'9000000203',p:2}],
+lead:[{id:1,n:'Riya (demo)',ph:'9000000301',room:'2 sharing',p:2,date:'2027-01-03',st:'New'},{id:2,n:'Aditya (demo)',ph:'9000000302',room:'3 sharing',p:1,date:'2027-01-04',st:'Visited'},{id:3,n:'Maya (demo)',ph:'9000000303',room:'2 sharing',p:2,date:'2027-01-06',st:'New'}],
+log:[{d:TODAY,who:'System',cat:'System',m:'Demo workspace ready with synthetic property data'},{d:TODAY,who:'Front desk',cat:'Enquiry',m:'Aditya (demo) scheduled a property visit'},{d:TODAY,who:'Kitchen',cat:'Dining',m:'Today’s menu is ready to review'},{d:'2026-12-29',who:'Management',cat:'Maintenance',m:'Room 201 seepage reported'},{d:'2026-12-28',who:'Accountant',cat:'Payment',m:'Rent received from Gaurav (demo)'}]};return S}
 let S,role,page='Overview',prop=0,q='';try{S=JSON.parse(localStorage.cozy)}catch(e){}S=S||seed();
-const save=()=>{try{localStorage.cozy=JSON.stringify(S)}catch(e){}};
+const save=()=>{try{localStorage.setItem(window.__nivasDemoMode?window.__nivasDemoStorageKey:'cozy',JSON.stringify(S))}catch(e){}};
 const log=(cat,m)=>S.log.unshift({d:new Date().toLocaleString('en-IN'),who:role,cat,m});
-const by=(k,id)=>S[k].find(x=>x.id==id),room=id=>by('rooms',id),pn=id=>by('props',id).n,rl=id=>pn(room(id).p)+' '+room(id).no,inP=p=>!prop||p==prop,inR=r=>inP(room(r).p),resIn=id=>inR(by('res',id).r),nid=a=>Math.max(0,...a.map(x=>x.id))+1;
+const by=(k,id)=>S[k].find(x=>x.id==id),room=id=>by('rooms',id),pn=id=>by('props',id).n,rl=id=>pn(room(id).p)+' '+room(id).no,inP=p=>!prop||p==prop,inR=r=>inP(room(r).p),resIn=id=>{const resident=by('res',id);return !!resident&&inR(resident.r)},nid=a=>Math.max(0,...a.map(x=>x.id))+1;
 const occ=(r,b)=>S.res.find(x=>x.st!='Left'&&x.r==r&&x.b==b),held=(r,b)=>S.book.find(x=>['Pending','Confirmed'].includes(x.st)&&x.r==r&&x.b==b),state=(r,b)=>occ(r,b)?.st.replace('Active','Occupied')||(held(r,b)?'Held':S.block[r+'-'+b]||'Vacant');
 const free=()=>S.rooms.filter(r=>inP(r.p)).flatMap(r=>[...Array(r.beds)].map((_,i)=>[r.id+'-'+(i+1),rl(r.id)+', bed '+(i+1)+' ('+$$(r.rent)+')',state(r.id,i+1)])).filter(x=>x[2]=='Vacant');
 const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`;
@@ -38,20 +44,20 @@ const due=t=>new Date(TODAY)-new Date(t.last)>=t.every*864e5;
 function payInv(i,amt,m){i.paid+=amt;const r=by('res',i.res);S.pay.push({id:nid(S.pay),inv:i.id,amt,m,d:TODAY,n:r.n,room:room(r.r).no});log('Payment',`${$$(amt)} ${m} from ${r.n}`)}
 const A={
 addProp:()=>form('Add property',[['n','Name'],['addr','Address'],['mgr','Manager']],v=>{if(S.props.some(p=>p.n==v.n))return'That name already exists.';S.props.push({id:nid(S.props),...v});log('Property','Added '+v.n)}),
-addRoom:()=>form('Add room',[['p','Property',S.props.map(p=>[p.id,p.n])],['no','Room number'],['beds','Beds','number',2],['rent','Monthly rent','number']],v=>{if(S.rooms.some(r=>r.p==v.p&&r.no==v.no))return'Room number already used.';if(!(v.beds>=1&&v.beds%1==0))return'Enter a whole number of beds.';S.rooms.push({id:nid(S.rooms),p:+v.p,no:v.no,beds:+v.beds,rent:+v.rent});log('Property','Added room '+v.no)}),
+addRoom:()=>form('Add room',[['p','Property',props()],['no','Room number'],['beds','Beds','number',2],['rent','Monthly rent','number']],v=>{if(S.rooms.some(r=>r.p==v.p&&r.no==v.no))return'Room number already used.';if(!(v.beds>=1&&v.beds%1==0))return'Enter a whole number of beds.';S.rooms.push({id:nid(S.rooms),p:+v.p,no:v.no,beds:+v.beds,rent:+v.rent});log('Property','Added room '+v.no)}),
 bed:(k)=>act(()=>{S.block[k]?delete S.block[k]:S.block[k]='Maintenance';log('Operations','Bed status changed '+k)}),
 addRes:(bk)=>{const b=bk&&by('book',bk),f=b?[[b.r+'-'+b.b,rl(b.r)+', bed '+b.b]]:free();if(!f.length)return alertBox('No vacant bed in this property.');form(b?'Check in '+esc(b.n):'Add resident',[['n','Full name','text',b?.n],['ph','Phone (10 digits)','tel'],['bed','Bed',f],['rent','Monthly rent','number',room(f[0][0].split('-')[0]).rent],['dep','Security deposit','number',10000],['inv','First invoice',['Create for this month','Skip']]],v=>{if(!/^\d{10}$/.test(v.ph))return'Phone must be 10 digits.';if(S.res.some(x=>x.st!='Left'&&x.ph==v.ph))return'This phone already has an active stay.';const[r,bn]=v.bed.split('-').map(Number),id=nid(S.res);S.res.push({id,n:v.n,ph:v.ph,r,b:bn,rent:+v.rent,dep:+v.dep,kyc:'Pending',st:'Active'});if(v.inv!='Skip')S.inv.push({id:nid(S.inv),res:id,per:TODAY.slice(0,7),type:'Rent',amt:+v.rent,paid:0});if(b){b.st='Checked in'}log('Resident','Checked in '+v.n+(b?', token '+$$(b.token)+' held in deposit':''))})},
 kyc:id=>act(()=>{by('res',id).kyc='Verified';log('Resident','KYC verified for '+by('res',id).n)}),
 notice:id=>form('Schedule move-out',[['date','Exit date','date',TODAY],['why','Reason']],v=>{by('res',id).st='Notice';S.exits[id]=v;log('Resident','Notice for '+by('res',id).n)}),
-settle:id=>{const r=by('res',id),iv=S.inv.filter(i=>i.res==id&&i.paid<i.amt),d=sum(iv,i=>i.amt-i.paid);form(`Settle ${esc(r.n)}: deposit ${$$(r.dep)}, unpaid ${$$(d)}`,[['ded','Approved deductions','number',0],['ref','Refund transfer reference'],['ok','Room inspected and keys returned',['No','Yes']]],v=>{const f=r.dep-d-v.ded;if(v.ok!='Yes')return'Complete the inspection first.';if(f<0)return'Dues exceed the deposit. Collect '+$$(-f)+' first.';iv.forEach(i=>payInv(i,i.amt-i.paid,'Deposit'));r.st='Left';S.block[r.r+'-'+r.b]='Cleaning';S.done.push({n:r.n,f,ref:v.ref,d:TODAY});delete S.exits[id];log('Resident',`${r.n} moved out, refund ${$$(f)}`)})},
+settle:id=>{const r=by('res',id),iv=S.inv.filter(i=>i.res==id&&i.paid<i.amt),d=sum(iv,i=>i.amt-i.paid);form(`Settle ${esc(r.n)}: deposit ${$$(r.dep)}, unpaid ${$$(d)}`,[['ded','Approved deductions','number',0],['ref','Refund transfer reference'],['ok','Room inspected and keys returned',['No','Yes']]],v=>{const f=r.dep-d-v.ded;if(v.ok!='Yes')return'Complete the inspection first.';if(f<0)return'Dues exceed the deposit. Collect '+$$(-f)+' first.';iv.forEach(i=>payInv(i,i.amt-i.paid,'Deposit'));r.st='Left';S.block[r.r+'-'+r.b]='Cleaning';S.done.push({n:r.n,f,ref:v.ref,d:TODAY,res:id});delete S.exits[id];log('Resident',`${r.n} moved out, refund ${$$(f)}`)})},
 addBook:()=>{const f=free();if(!f.length)return alertBox('No vacant bed to hold.');form('New booking',[['n','Guest name'],['bed','Bed to hold',f],['date','Check-in date','date',TODAY],['token','Token amount','number',1000]],v=>{const[r,b]=v.bed.split('-').map(Number);S.book.push({id:nid(S.book),n:v.n,r,b,date:v.date,token:+v.token,st:'Pending'});log('Resident','Bed held for '+v.n)})},
 bk:(id,st)=>act(()=>{by('book',id).st=st;log('Resident','Booking '+st+': '+by('book',id).n)}),
 pay:id=>{const i=by('inv',id);form('Record payment',[['amt','Amount','number',i.amt-i.paid],['m','Method',['UPI','Cash','Bank']]],v=>{const a=+v.amt;if(!(a>0&&a<=i.amt-i.paid))return'Enter up to '+$$(i.amt-i.paid)+'.';payInv(i,a,v.m)})},
-remind:id=>{const i=by('inv',id);alertBox(`Copy this reminder: Hi ${esc(by('res',i.res).n)}, ${$$(i.amt-i.paid)} is pending for ${formatPeriod(i.per)}. Thank you, NivasDesk.`)},
+remind:id=>{const i=by('inv',id);alertBox(`Copy this reminder: Hi ${esc(by('res',i.res).n)}, ${$$(i.amt-i.paid)} is pending for ${i.per}. Thank you, NivasDesk.`)},
 gen:()=>act(()=>{let n=0,s=0;S.res.filter(r=>r.st!='Left'&&inR(r.r)).forEach(r=>{if(S.inv.some(i=>i.res==r.id&&i.per==NEXT&&i.type=='Rent')||(r.st=='Notice'&&S.exits[r.id]?.date<NEXT+'-01'))s++;else{S.inv.push({id:nid(S.inv),res:r.id,per:NEXT,type:'Rent',amt:r.rent,paid:0});n++}});log('Payment',`${NEXT} billing: ${n} created, ${s} skipped`);setTimeout(()=>alertBox(`${n} invoices created, ${s} skipped.`))}),
 rcpt:id=>{const p=by('pay',id);alertBox(`<b>NivasDesk receipt RC-${p.id}</b><br>${esc(p.n)}, room ${esc(p.room)}<br>${$$(p.amt)} by ${p.m} on ${p.d}${p.rev?'<br><b class="bad">Reversed</b>':''}`)},
 rev:id=>form('Reverse receipt RC-'+id,[['why','Reason']],v=>{const p=by('pay',id);p.rev=TODAY;p.why=v.why;by('inv',p.inv).paid-=p.amt;log('Payment','Reversed RC-'+id+': '+v.why)}),
-addExp:()=>form('Add expense',[['t','Title or vendor'],['cat','Category',['Utilities','Food','Salary','Repairs','Other']],['p','Property',S.props.map(p=>[p.id,p.n])],['amt','Amount','number']],v=>{if(!(v.amt>0))return'Amount must be above zero.';if(S.exp.some(e=>e.t==v.t&&e.amt==v.amt&&e.p==v.p&&e.d==TODAY))return'Possible duplicate of an expense entered today.';S.exp.push({id:nid(S.exp),d:TODAY,t:v.t,cat:v.cat,p:+v.p,amt:+v.amt,st:'Submitted'});log('Operations','Expense submitted: '+v.t)}),
+addExp:()=>form('Add expense',[['t','Title or vendor'],['cat','Category',['Utilities','Food','Salary','Repairs','Other']],['p','Property',props()],['amt','Amount','number']],v=>{if(!(v.amt>0))return'Amount must be above zero.';if(S.exp.some(e=>e.t==v.t&&e.amt==v.amt&&e.p==v.p&&e.d==TODAY))return'Possible duplicate of an expense entered today.';S.exp.push({id:nid(S.exp),d:TODAY,t:v.t,cat:v.cat,p:+v.p,amt:+v.amt,st:'Submitted'});log('Operations','Expense submitted: '+v.t)}),
 exp:(id,st)=>act(()=>{const e=by('exp',id);e.st=st;if(st=='Paid')e.d=TODAY;log('Payment',`Expense ${st}: ${e.t}`)}),
 addTick:()=>form('Log complaint',[['t','Problem'],['r','Room',S.rooms.filter(r=>inP(r.p)).map(r=>[r.id,rl(r.id)])],['cat','Category',['Electrical','Plumbing','Cleaning','Other']],['pri','Priority',['Low','Medium','High']]],v=>{S.tick.push({id:nid(S.tick),...v,r:+v.r,st:'Open',who:''});log('Operations','Ticket: '+v.t)}),
 tick:(id,k,val)=>act(()=>{by('tick',id)[k]=val;log('Operations',`Ticket ${id} ${k}: ${val}`)}),
@@ -61,7 +67,7 @@ meal:(i,k,v)=>act(()=>{S.meals[i][k]=v;log('Operations','Menu updated: '+S.meals
 plate:(k,n)=>act(()=>S.plates[k]=Math.max(0,S.plates[k]+n)),
 addVis:()=>form('Check in visitor',[['n','Visitor name'],['res','Meeting',S.res.filter(r=>r.st!='Left'&&inR(r.r)).map(r=>[r.id,r.n])],['why','Purpose']],v=>{S.vis.push({id:nid(S.vis),...v,in:new Date().toTimeString().slice(0,5),out:''});log('Operations','Visitor in: '+v.n)}),
 out:id=>act(()=>{by('vis',id).out=new Date().toTimeString().slice(0,5);log('Operations','Visitor out')}),
-addTask:()=>form('Add task',[['t','Task or location'],['p','Property',S.props.map(p=>[p.id,p.n])],['who','Assignee'],['every','Repeat every (days)','number',1]],v=>{S.task.push({id:nid(S.task),t:v.t,p:+v.p,who:v.who,every:+v.every||1,last:'2000-01-01'})}),
+addTask:()=>form('Add task',[['t','Task or location'],['p','Property',props()],['who','Assignee'],['every','Repeat every (days)','number',1]],v=>{S.task.push({id:nid(S.task),t:v.t,p:+v.p,who:v.who,every:+v.every||1,last:'2000-01-01'})}),
 done:id=>act(()=>{const t=by('task',id);t.last=TODAY;log('Operations','Task done: '+t.t)}),
 clean:k=>act(()=>{delete S.block[k];log('Operations','Bed cleared '+k)})};
 function alertBox(h){$('#d').innerHTML=`<p>${h}</p><button onclick="d.close()">Close</button>`;$('#d').showModal()}
@@ -75,7 +81,7 @@ Properties:()=>btn('Add property','A.addProp()','p')+'<p></p>'+cards(S.props.fil
 Residents:()=>btn('Add resident','A.addRes()','p')+'<p></p>'+table('Name,Bed,Phone,Rent,KYC,Status,Actions',S.res.filter(r=>inR(r.r)).map(r=>[esc(r.n),esc(rl(r.r))+' / '+r.b,'••••••'+String(r.ph).slice(-4),$$(r.rent),r.kyc,r.st,(r.kyc=='Pending'?btn('Verify KYC',`A.kyc(${r.id})`):'')+(r.st=='Active'?btn('Move out',`A.notice(${r.id})`):'')])),
 Bookings:()=>btn('New booking','A.addBook()','p')+'<p></p>'+table('Guest,Bed,Check-in,Token,Status,Actions',S.book.filter(b=>inR(b.r)).map(b=>[esc(b.n),esc(rl(b.r))+' / '+b.b,b.date,$$(b.token),b.st,b.st=='Pending'?btn('Confirm',`A.bk(${b.id},'Confirmed')`)+btn('Cancel',`A.bk(${b.id},'Cancelled')`):b.st=='Confirmed'?btn('Check in',`A.addRes(${b.id})`)+btn('Cancel',`A.bk(${b.id},'Cancelled')`):''])),
 'Move-outs':()=>table('Resident,Exit date,Reason,Deposit,Action',S.res.filter(r=>r.st=='Notice'&&inR(r.r)).map(r=>[esc(r.n),S.exits[r.id].date,esc(S.exits[r.id].why),$$(r.dep),btn('Settle and refund',`A.settle(${r.id})`)]))+'<h3>Completed</h3>'+table('Resident,Date,Refund,Reference',S.done.map(x=>[esc(x.n),x.d,$$(x.f),esc(x.ref)])),
-Payments:()=>btn('Generate next month invoices','A.gen()','p')+'<p></p>'+table('Invoice,Resident,Billing period,Type,Amount,Paid,Balance,Actions',S.inv.filter(i=>resIn(i.res)).map(i=>['INV-'+i.id,esc(by('res',i.res).n),formatPeriod(i.per),i.type,$$(i.amt),$$(i.paid),$$(i.amt-i.paid),i.paid<i.amt?btn('Pay',`A.pay(${i.id})`)+btn('Reminder',`A.remind(${i.id})`):'Paid'])),
+Payments:()=>btn('Generate next month invoices','A.gen()','p')+'<p></p>'+table('Invoice,Resident,Period,Type,Amount,Paid,Balance,Actions',S.inv.filter(i=>resIn(i.res)).map(i=>['INV-'+i.id,esc(by('res',i.res).n),i.per,i.type,$$(i.amt),$$(i.paid),$$(i.amt-i.paid),i.paid<i.amt?btn('Pay',`A.pay(${i.id})`)+btn('Reminder',`A.remind(${i.id})`):'Paid'])),
 Receipts:()=>table('Receipt,Resident,Date,Method,Amount,Actions',S.pay.filter(p=>resIn(by('inv',p.inv).res)).map(p=>['RC-'+p.id,esc(p.n),p.d,p.m,$$(p.amt),btn('View',`A.rcpt(${p.id})`)+(p.rev?' Reversed':p.m!='Deposit'?btn('Reverse',`A.rev(${p.id})`):'')])),
 Ledger:()=>table('Date,Reference,Description,Amount',ledger().map(l=>[l[0],l[1],esc(l[2]),`<span class="${l[3]<0?'bad':''}">${$$(l[3])}</span>`])),
 Expenses:()=>btn('Add expense','A.addExp()','p')+'<p></p>'+table('Date,Title,Category,Property,Amount,Status,Actions',S.exp.filter(e=>inP(e.p)).map(e=>[e.d,esc(e.t),e.cat,esc(pn(e.p)),$$(e.amt),e.st,e.st=='Submitted'?btn('Approve',`A.exp(${e.id},'Approved')`)+btn('Reject',`A.exp(${e.id},'Rejected')`):e.st=='Approved'?btn('Mark paid',`A.exp(${e.id},'Paid')`):e.st=='Paid'?btn('Reverse',`A.exp(${e.id},'Reversed')`):''])),
@@ -90,12 +96,13 @@ const groups={Workspace:['Overview','Properties','Rooms & beds','Residents','Boo
 const R={Owner:Object.keys(V),'Property manager':['Overview','Rooms & beds','Residents','Bookings','Move-outs','Maintenance','Housekeeping'],'Front desk':['Rooms & beds','Residents','Bookings','Visitors'],Accountant:['Payments','Receipts','Ledger','Expenses','Reports'],Security:['Visitors'],Housekeeping:['Maintenance','Housekeeping'],Kitchen:['Dining & meals']};
 const can=p=>R[role].includes(p);
 function render(){if(!role){$('#app').innerHTML=`<form class="login card"><h1>NivasDesk</h1><p class="muted">Demo sign-in: any email and 8+ characters. Use sample details only.</p><input type="email" placeholder="Work email" aria-label="Work email" required><input type="password" id="pw" minlength="8" placeholder="Password" aria-label="Password" required><label><input type="checkbox" style="width:auto" onchange="pw.type=this.checked?'text':'password'"> Show password</label><select aria-label="Role">${Object.keys(R).map(r=>`<option>${r}</option>`).join('')}</select><p></p><button class="p">Sign in</button></form>`;$('.login').onsubmit=e=>{e.preventDefault();role=e.target.querySelector('select').value;page=R[role][0];render()};return}
-$('#app').innerHTML=`<nav><h2>CozyBunk</h2>${Object.entries(groups).map(([g,a])=>a.some(can)?`<small>${g}</small>`+a.filter(can).map(p=>btn(p,`go('${p}')`,p==page?'on':'')).join(''):'').join('')}</nav><main><div class="bar"><h1>${page}</h1><select aria-label="Property" onchange="prop=+this.value;render()"><option value="0">All properties</option>${S.props.map(p=>`<option value="${p.id}" ${p.id==prop?'selected':''}>${esc(p.n)}</option>`).join('')}</select><input placeholder="Search tables" aria-label="Search tables" value="${esc(q)}" onchange="q=this.value.toLowerCase();render()">${btn('Theme',"theme()")}${btn('Sign out',"role=0;prop=0;render()")}</div>${V[page]()}</main>`}
-function theme(){const e=document.documentElement;e.dataset.theme=(e.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark'?'light':'dark'}
+const propertyControl=role==='Owner'?`<select aria-label="Property" onchange="prop=+this.value;render()"><option value="0">All properties</option>${S.props.map(p=>`<option value="${p.id}" ${p.id==prop?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`:`<span class="property-scope">🏠 ${esc(S.props.find(item=>item.id==prop)?.n||'Assigned property')}</span>`;
+$('#app').innerHTML=`<nav><h2>CozyBunk</h2>${Object.entries(groups).map(([g,a])=>a.some(can)?`<small>${g}</small>`+a.filter(can).map(p=>btn(p,`go('${p}')`,p==page?'on':'')).join(''):'').join('')}</nav><main><div class="bar"><h1>${page}</h1>${propertyControl}<input placeholder="Search tables" aria-label="Search tables" value="${esc(q)}" onchange="q=this.value.toLowerCase();render()">${btn('Theme',"theme()")}${btn('Log out',"A.logout()")}</div>${V[page]()}</main>`}
+function theme(){const e=document.documentElement;e.dataset.theme=e.dataset.theme=='dark'?'light':'dark'}
 S.staff=S.staff||rows('Staff A|Cleaner|1|12000|Present;Staff B|Cook|1|15000|Present;Staff C|Guard|2|13000|On leave','n,job,p,pay,st');
 S.stock=S.stock||rows('Mattresses|1|4|2;Bedsheets|1|6|10;Gas cylinders|2|1|2;Keys|2|9|5','n,p,qty,min');
 S.note=S.note||[{d:TODAY,t:'Water tank cleaning',m:'No water on Sunday from 10 to 12.'}];S.inc=S.inc||[];
-let me=0;const props=()=>S.props.map(p=>[p.id,p.n]),live=()=>S.res.filter(r=>r.st!='Left'&&inR(r.r));
+let me=0;const props=()=>S.props.filter(p=>role==='Owner'||inP(p.id)).map(p=>[p.id,p.n]),live=()=>S.res.filter(r=>r.st!='Left'&&inR(r.r));
 Object.assign(A,{
 addNote:()=>form('Post notice',[['t','Title'],['m','Message']],v=>{S.note.unshift({d:TODAY,...v});log('Operations','Notice posted: '+v.t)}),
 copyNote:i=>copy(S.note[i].t+': '+S.note[i].m),
@@ -104,19 +111,19 @@ duty:id=>act(()=>{const s=by('staff',id);s.st=s.st=='Present'?'On leave':'Presen
 salary:id=>act(()=>{const s=by('staff',id),t='Salary: '+s.n+' '+TODAY.slice(0,7);if(S.exp.some(e=>e.t==t&&e.st!='Rejected'))return setTimeout(()=>alertBox('Salary already added this month.'));S.exp.push({id:nid(S.exp),d:TODAY,t,cat:'Salary',p:s.p,amt:s.pay,st:'Submitted'});log('Payment',t+' sent for approval')}),
 addStock:()=>form('Add item',[['n','Item'],['p','Property',props()],['qty','Quantity','number'],['min','Alert below','number']],v=>{S.stock.push({id:nid(S.stock),n:v.n,p:+v.p,qty:+v.qty,min:+v.min});log('Operations','Item added: '+v.n)}),
 qty:(id,n)=>act(()=>{const x=by('stock',id);x.qty=Math.max(0,x.qty+n);log('Operations',x.n+' stock '+x.qty)}),
-addInc:()=>form('Report incident',[['t','What happened'],['p','Property',props()],['sev','Severity',['Low','Medium','High']]],v=>{S.inc.push({id:nid(S.inc),...v,p:+v.p,d:TODAY,st:'Open'});log('Operations','Incident: '+v.t)}),
+addInc:()=>form('Report incident',[['t','What happened'],['p','Property',props()],['sev','Severity',['Low','Medium','High']]],v=>{S.inc.push({id:Math.max(Date.now(),nid(S.inc)),...v,p:+v.p,d:TODAY,st:'Open'});log('Operations','Incident: '+v.t)}),
 closeInc:id=>act(()=>{by('inc',id).st='Resolved';log('Operations','Incident resolved')}),
 move:()=>{const f=free();if(!f.length||!live().length)return alertBox('No vacant bed or resident available.');form('Transfer resident',[['id','Resident',live().map(r=>[r.id,r.n])],['bed','New bed',f],['rent','New monthly rent','number']],v=>{const r=by('res',v.id);S.block[r.r+'-'+r.b]='Cleaning';[r.r,r.b]=v.bed.split('-').map(Number);r.rent=+v.rent;log('Resident',r.n+' moved to '+rl(r.r))})},
 myTicket:()=>form('Raise a complaint',[['t','Problem'],['cat','Category',['Electrical','Plumbing','Cleaning','Other']]],v=>{S.tick.push({id:nid(S.tick),...v,r:by('res',me).r,pri:'Medium',st:'Open',who:''});log('Operations','Resident complaint: '+v.t)}),
-export:()=>copy([...document.querySelectorAll('main tr')].map(tr=>[...tr.cells].map(c=>'"'+c.innerText.replace(/"/g,'""').replace(/^[=+@]/,"'$&")+'"').join(',')).join('\n'))});
+export:()=>{const table=document.querySelector('main table');if(!table)return alertBox('No report to export.');const csv=[...table.rows].map(row=>[...row.cells].map(cell=>{let value=cell.innerText.trim();if(/^[\t\r ]*[=+\-@]/.test(value))value="'"+value;return'"'+value.replace(/"/g,'""')+'"'}).join(',')).join('\r\n'),url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='nivasdesk-'+page.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+TODAY+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}});
 function copy(t){alertBox('Copy this text<textarea>'+esc(t)+'</textarea>');$('#d textarea').select();navigator.clipboard?.writeText(t).catch(()=>{})}
 const add=(t,a)=>btn(t,a,'p')+'<p></p>';
 Object.assign(V,{
 Notices:()=>add('Post notice','A.addNote()')+cards(S.note.map((n,i)=>`<div class="card"><h3>${esc(n.t)}</h3><p>${esc(n.m)}</p><span class="muted">${n.d}</span> ${btn('Copy for WhatsApp',`A.copyNote(${i})`)}</div>`)),
 Staff:()=>add('Add staff','A.addStaff()')+table('Name,Job,Property,Salary,Duty,Actions',S.staff.filter(s=>inP(s.p)).map(s=>[esc(s.n),esc(s.job),esc(pn(s.p)),$$(s.pay),s.st,btn('Change duty',`A.duty(${s.id})`)+btn('Add salary',`A.salary(${s.id})`)])),
 Inventory:()=>add('Add item','A.addStock()')+table('Item,Property,Quantity,Status',S.stock.filter(x=>inP(x.p)).map(x=>[esc(x.n),esc(pn(x.p)),btn('−',`A.qty(${x.id},-1)`)+' '+x.qty+' '+btn('+',`A.qty(${x.id},1)`),x.qty<x.min?'Low':'OK'])),
-Incidents:()=>add('Report incident','A.addInc()')+table('Date,Incident,Property,Severity,Status,Action',S.inc.filter(x=>inP(x.p)).map(x=>[x.d,esc(x.t),esc(pn(x.p)),x.sev,x.st,x.st=='Open'?btn('Resolve',`A.closeInc(${x.id})`):''])),
-'My portal':()=>{const l=S.res.filter(r=>r.st!='Left');if(!l.some(r=>r.id==me))me=l[0]?.id;const r=by('res',me);if(!r)return'No active residents.';return`<p>Demo view of <select aria-label="Resident" onchange="me=+this.value;render()">${l.map(x=>`<option value="${x.id}" ${x.id==me?'selected':''}>${esc(x.n)}</option>`).join('')}</select></p>${add('Raise a complaint','A.myTicket()')}<h3>My invoices, ${esc(rl(r.r))}</h3>${table('Billing period,Type,Amount,Balance',S.inv.filter(i=>i.res==me).map(i=>[formatPeriod(i.per),i.type,$$(i.amt),$$(i.amt-i.paid)]))}<h3>My complaints in this room</h3>${table('Problem,Status',S.tick.filter(t=>t.r==r.r).map(t=>[esc(t.t),t.st]))}<h3>Notices</h3>${S.note.map(n=>`<p><b>${esc(n.t)}</b>: ${esc(n.m)}</p>`).join('')}`}});
+Incidents:()=>add('Report incident','A.addInc()')+table('Date,Incident,Property,Severity,Status,Action',S.inc.filter(x=>inP(x.p)).map(x=>[x.d,esc(x.t),esc(pn(x.p)),x.sev,x.st,x.st=='Open'&&['Owner','Property manager'].includes(role)?btn('Resolve',`A.closeInc(${x.id})`):''])),
+'My portal':()=>{const l=S.res.filter(r=>r.st!='Left');if(!l.some(r=>r.id==me))me=l[0]?.id;const r=by('res',me);if(!r)return'No active residents.';return`<p>Demo view of <select aria-label="Resident" onchange="me=+this.value;render()">${l.map(x=>`<option value="${x.id}" ${x.id==me?'selected':''}>${esc(x.n)}</option>`).join('')}</select></p>${add('Raise a complaint','A.myTicket()')}<h3>My invoices, ${esc(rl(r.r))}</h3>${table('Period,Type,Amount,Balance',S.inv.filter(i=>i.res==me).map(i=>[i.per,i.type,$$(i.amt),$$(i.amt-i.paid)]))}<h3>My complaints in this room</h3>${table('Problem,Status',S.tick.filter(t=>t.r==r.r).map(t=>[esc(t.t),t.st]))}<h3>Notices</h3>${S.note.map(n=>`<p><b>${esc(n.t)}</b>: ${esc(n.m)}</p>`).join('')}`}});
 const oldO=V.Overview,oldR=V.Residents;
 V.Residents=()=>btn('Transfer resident','A.move()')+' '+oldR();
 V.Overview=()=>cards(S.props.filter(p=>inP(p.id)).map(p=>{const b=sum(S.rooms.filter(r=>r.p==p.id),r=>r.beds),n=S.res.filter(r=>r.st!='Left'&&room(r.r).p==p.id).length,c=b?Math.round(n/b*100):0;return`<div class="card"><h3>${esc(p.n)}</h3><div class="ring" style="background:conic-gradient(#8b5cf6 ${c}%,var(--line) 0)"><b>${c}%</b></div><p>${n} of ${b} beds filled</p></div>`}))+`<p>${btn('Add resident','A.addRes()','p')} ${btn('New booking','A.addBook()','p')} ${btn('Log complaint','A.addTick()','p')} ${btn('Post notice','A.addNote()','p')}</p>`+oldO();
@@ -126,17 +133,17 @@ const base=render;render=()=>{base();if(!role)return;document.querySelectorAll('
 document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status"></div>');let seen=S.log[0],timer;const ping=()=>setTimeout(()=>{if(S.log[0]!==seen){seen=S.log[0];$('#toast').textContent='✅ '+seen.m;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2500)}});['click','submit','change'].forEach(e=>document.addEventListener(e,ping));
 S.leave=S.leave||[];S.roll=S.roll||{};
 Object.assign(A,{
-addLeave:()=>{if(!live().length)return alertBox('Add a resident first.');form('Leave / outpass request',[['res','Resident',live().map(r=>[r.id,r.n])],['from','From','date',TODAY],['to','To','date',TODAY],['why','Reason']],v=>{if(v.to<v.from)return'End date is before start date.';S.leave.push({id:nid(S.leave),...v,res:+v.res,st:'Pending'});log('Resident','Leave requested')})},
+addLeave:()=>{if(!live().length)return alertBox('Add a resident first.');form('Leave / outpass request',[['res','Resident',live().map(r=>[r.id,r.n])],['from','From','date',TODAY],['to','To','date',TODAY],['why','Reason']],v=>{if(v.to<v.from)return'End date is before start date.';S.leave.push({id:Math.max(Date.now(),nid(S.leave)),...v,res:+v.res,st:'Pending'});log('Resident','Leave requested')})},
 leave:(id,st)=>act(()=>{by('leave',id).st=st;log('Resident','Leave '+st)}),
 roll:(id,val)=>act(()=>{(S.roll[TODAY]=S.roll[TODAY]||{})[id]=val;log('Operations',by('res',id).n+' marked '+val)}),
 backup:()=>copy(JSON.stringify(S)),
-restore:()=>form('Restore backup (replaces current data)',[['t','Paste backup text']],v=>{try{const d=JSON.parse(v.t);if(!['props','rooms','res','inv','pay','log'].every(k=>Array.isArray(d[k])))throw 0;localStorage.cozy=v.t;location.reload()}catch(e){return'Could not restore this backup.'}}),
+restore:()=>form('Restore backup (replaces current data)',[['t','Paste backup text']],v=>{try{const d=JSON.parse(v.t);if(!['props','rooms','res','inv','pay','log'].every(k=>Array.isArray(d[k])))throw 0;localStorage.setItem(window.__nivasDemoMode?window.__nivasDemoStorageKey:'cozy',v.t);location.reload()}catch(e){return'Could not restore this backup.'}}),
 fresh:()=>form('Delete all data and start empty',[['ok','Type DELETE to confirm']],v=>{if(v.ok!='DELETE')return'Type DELETE in capitals.';for(const k in S)if(Array.isArray(S[k]))S[k]=[];Object.assign(S,{block:{},exits:{},roll:{},plates:{B:0,L:0,D:0},fresh:1});S.meals.forEach(m=>m.B=m.L=m.D='');prop=0})});
 Object.assign(V,{
-'Leave requests':()=>add('New request','A.addLeave()')+table('Resident,From,To,Reason,Status,Action',S.leave.filter(x=>resIn(x.res)).map(x=>[esc(by('res',x.res).n),esc(x.from),esc(x.to),esc(x.why),x.st,x.st=='Pending'?btn('Approve',`A.leave(${x.id},'Approved')`)+btn('Reject',`A.leave(${x.id},'Rejected')`):''])),
+'Leave requests':()=>role==='Resident'?add('Request leave / outpass','A.addLeave()')+table('From,To,Reason,Status',S.leave.filter(x=>Number(x.res)===me).map(x=>[esc(x.from),esc(x.to),esc(x.why),x.st])):add('New request','A.addLeave()')+table('Resident,From,To,Reason,Status,Action',S.leave.filter(x=>resIn(x.res)).map(x=>[esc(by('res',x.res).n),esc(x.from),esc(x.to),esc(x.why),x.st,x.st=='Pending'?btn('Approve',`A.leave(${x.id},'Approved')`)+btn('Reject',`A.leave(${x.id},'Rejected')`):''])),
 'Night attendance':()=>`<p>${TODAY}</p>`+table('Resident,Room,Today,Mark',live().map(r=>[esc(r.n),esc(rl(r.r)),S.roll[TODAY]?.[r.id]||'Not marked',btn('In',`A.roll(${r.id},'In')`)+btn('Out',`A.roll(${r.id},'Out')`)])),
 Settings:()=>cards([`<div class="card"><h3>Backup</h3><p>Copy your data and keep it safe.</p>${btn('Backup','A.backup()','p')} ${btn('Restore','A.restore()')}</div>`,`<div class="card"><h3>Start fresh</h3><p>Remove all records, then add your property and rooms.</p>${btn('Delete all data','A.fresh()')}</div>`])});
-groups.Community.push('Leave requests','Night attendance');groups.Governance.push('Settings');R.Owner.push('Leave requests','Night attendance','Settings');R['Property manager'].push('Leave requests','Night attendance');R.Security.push('Night attendance');
+groups.Community.push('Leave requests','Night attendance');groups.Governance.push('Settings');R.Owner.push('Leave requests','Night attendance','Settings');R['Property manager'].push('Leave requests','Night attendance');R.Resident.push('Leave requests');R.Security.push('Night attendance','Incidents');
 Object.assign(icon,{'Leave requests':'\ud83d\udcdd','Night attendance':'\ud83c\udf19',Settings:'\u2699\ufe0f'});
 const withChart=V.Overview;V.Overview=()=>{const h=withChart();return S.fresh?h.split('<div class="card"><h3>Collections and expenses')[0]:h};
 S.parcel=S.parcel||[];S.rate=S.rate||[];
@@ -161,12 +168,12 @@ Object.assign(A,{
 profile:id=>{const r=by('res',id);alertBox(`<b>${esc(r.n)}</b> (${esc(rl(r.r))}, bed ${r.b})<br>Phone ${esc(r.ph)}, KYC ${r.kyc}, ${r.st}<br>Rent ${$$(r.rent)}, deposit ${$$(r.dep)}${table('Period,Type,Amount,Balance',S.inv.filter(i=>i.res==id).map(i=>[i.per,i.type,$$(i.amt),$$(i.amt-i.paid)]))}${btn('Edit details',`d.close();A.edit(${id})`)}`)},
 edit:id=>{const r=by('res',id);form('Edit resident',[['n','Full name','text',r.n],['ph','Phone','tel',r.ph],['rent','Monthly rent','number',r.rent]],v=>{if(!/^\d{10}$/.test(v.ph))return'Phone must be 10 digits.';Object.assign(r,{n:v.n,ph:v.ph,rent:+v.rent});log('Resident','Updated '+v.n)})},
 fee:id=>form('Add late fee',[['amt','Amount','number',200]],v=>{if(!(v.amt>0))return'Enter an amount above zero.';const per=TODAY.slice(0,7);if(S.inv.some(i=>i.res==id&&i.per==per&&i.type=='Late fee'))return'Late fee already added this month.';S.inv.push({id:nid(S.inv),res:id,per,type:'Late fee',amt:+v.amt,paid:0});log('Payment','Late fee for '+by('res',id).n)}),
-addVendor:()=>form('Add vendor',[['n','Vendor name'],['job','Service'],['ph','Phone','tel']],v=>{S.vendor.push({id:nid(S.vendor),...v});log('Operations','Vendor added: '+v.n)})});
+addVendor:()=>form('Add vendor',[['n','Vendor name'],['job','Service'],['ph','Phone','tel'],['p','Property',props()]],v=>{S.vendor.push({id:nid(S.vendor),...v,p:+v.p});log('Operations','Vendor added: '+v.n)})});
 const bars=(title,list)=>{const top=Math.max(1,...list.map(x=>x[1]));return`<div class="card"><h3>${title}</h3>${list.map(([n,v])=>`<div>${esc(n)}: ${$$(v)}<div class="meter" style="width:${v/top*100}%"></div></div>`).join('')||'No data yet'}</div>`};
 Object.assign(V,{
 'Dues follow-up':()=>table('Resident,Room,Outstanding,Actions',S.res.filter(r=>inR(r.r)).map(r=>({r,open:S.inv.filter(i=>i.res==r.id&&i.paid<i.amt)})).filter(x=>x.open.length).map(({r,open})=>[esc(r.n),esc(rl(r.r)),$$(sum(open,i=>i.amt-i.paid)),btn('Collect',`A.pay(${open[0].id})`)+btn('Reminder',`A.remind(${open[0].id})`)+btn('Late fee',`A.fee(${r.id})`)])),
 'Deposit register':()=>table('Resident,Room,Status,Deposit held',live().map(r=>[esc(r.n),esc(rl(r.r)),r.st,$$(r.dep)]))+`<p><b>Total held: ${$$(sum(live(),r=>r.dep))}</b></p>`,
-Vendors:()=>add('Add vendor','A.addVendor()')+table('Vendor,Service,Phone',S.vendor.map(x=>[esc(x.n),esc(x.job),esc(x.ph)]))});
+Vendors:()=>add('Add vendor','A.addVendor()')+table('Vendor,Service,Phone',S.vendor.filter(x=>!x.p||inP(x.p)).map(x=>[esc(x.n),esc(x.job),esc(x.ph)]))});
 groups.Finance.push('Dues follow-up','Deposit register');groups.Community.push('Vendors');R.Owner.push('Dues follow-up','Deposit register','Vendors');R.Accountant.push('Dues follow-up','Deposit register');R['Property manager'].push('Vendors');
 const plainRes=V.Residents;V.Residents=()=>{let h=plainRes();live().forEach(r=>h=h.replace(`<td>${esc(r.n)}</td>`,`<td><button class="link" onclick="A.profile(${r.id})">${esc(r.n)}</button></td>`));return h};
 const plainOver=V.Overview;V.Overview=()=>{const c={};S.exp.filter(e=>e.st=='Paid'&&inP(e.p)).forEach(e=>c[e.cat]=(c[e.cat]||0)+e.amt);const iv=S.inv.filter(i=>resIn(i.res));return plainOver()+'<p></p>'+cards([bars('Expenses by category',Object.entries(c)),bars('Invoice status',[['Received',sum(iv,i=>i.paid)],['Outstanding',sum(iv,i=>i.amt-i.paid)]])])};
@@ -183,19 +190,19 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySe
 const LOGO='<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#fbbf24"/><path d="M9 23 24 10l15 13v15H9z" fill="#312e81"/><path d="M15 34v-9m0 5h18v4m-13-8h11v4H20z" stroke="#fff" stroke-width="2.5" fill="none"/></svg>';
 delete V.Home;groups.Workspace=groups.Workspace.filter(p=>p!='Home');for(const k in R)R[k]=R[k].filter(p=>p!='Home');
 const SAMPLE={'2026-07':[24000,18000],'2026-08':[26000,20000],'2026-09':[27000,21000],'2026-10':[28000,22000],'2026-11':[29000,22000]};
-const donut=(title,list,mid)=>{const col=['#6366f1','#14b8a6','#f59e0b','#ec4899','#3b82f6'],tot=sum(list,x=>x[1])||1;let at=0;const stops=list.map(([n,v],i)=>{const from=at;at+=v/tot*100;return`${col[i%5]} ${from}% ${at}%`}).join(',')||'var(--line) 0 100%';return`<div class="card"><h3>${title}</h3><div class="donut" style="background:conic-gradient(${stops})"><b>${mid}</b></div>${list.map(([n,v],i)=>`<div><span class="dot" style="background:${col[i%5]}"></span>${esc(n)}: ${$$(v)}</div>`).join('')||'No data yet'}</div>`};
+const donut=(title,list,mid)=>{const col=['#315b45','#c08b48','#bb6c54','#718c9b','#8e7a9d'],tot=sum(list,x=>x[1])||1;let at=0;const stops=list.map(([n,v],i)=>{const from=at;at+=v/tot*100;return`${col[i%5]} ${from}% ${at}%`}).join(',')||'var(--line) 0 100%';return`<div class="card"><h3>${title}</h3><div class="donut" style="background:conic-gradient(${stops})"><b>${mid}</b></div>${list.map(([n,v],i)=>`<div><span class="dot" style="background:${col[i%5]}"></span>${esc(n)}: ${$$(v)}</div>`).join('')||'No data yet'}</div>`};
 V.Overview=()=>{const s=stats(),led=ledger(),iv=S.inv.filter(i=>resIn(i.res)),got=sum(iv,i=>i.paid),cat={};S.exp.filter(e=>e.st=='Paid'&&inP(e.p)).forEach(e=>cat[e.cat]=(cat[e.cat]||0)+e.amt);
 const months=[...Array(6)].map((_,i)=>{const d=new Date(+TODAY.slice(0,4),+TODAY.slice(5,7)-6+i,1),k=d.toLocaleDateString('en-CA').slice(0,7),demo=!S.fresh&&!prop&&SAMPLE[k],here=led.filter(l=>l[0].startsWith(k));return{m:d.toLocaleString('en',{month:'short'}),demo,a:demo?demo[0]:sum(here.filter(l=>l[3]>0),l=>l[3]),b:demo?demo[1]:-sum(here.filter(l=>l[3]<0),l=>l[3])}}),top=Math.max(1,...months.flatMap(x=>[x.a,x.b]));
 return`<div class="hero">${LOGO}<div><h2>NivasDesk</h2><p>Every bed, rupee and resident on one desk.</p></div></div>`+cards([kpi(`Occupancy (${s.used}/${s.beds})`,s.pc+'%','Rooms & beds'),kpi('Total collected',$$(s.inn),'Ledger'),kpi('Dues',$$(s.due),'Payments'),kpi('Net cash flow',$$(s.inn-s.out),'Reports')])+
-`<div class="card"><h3>Money in and out, last 6 months</h3><p><span class="dot" style="background:#4f46e5"></span>Collections <span class="dot" style="background:#be185d"></span>Expenses${months.some(x=>x.demo)?' <span class="muted">Faded months are sample figures.</span>':''}</p><div class="cols6">${months.map(x=>`<div class="${x.demo?'sample':''}"><small>${(x.a/1000).toFixed(0)}k / ${(x.b/1000).toFixed(0)}k</small><div class="pair"><i style="height:${x.a/top*100}%" title="Collections ${$$(x.a)}"></i><i style="height:${x.b/top*100}%" title="Expenses ${$$(x.b)}"></i></div>${x.m}</div>`).join('')}</div></div><p></p>`+
+`<div class="card"><h3>Money in and out, last 6 months</h3><p><span class="dot" style="background:var(--chart-income)"></span>Collections <span class="dot" style="background:var(--chart-expense)"></span>Expenses${months.some(x=>x.demo)?' <span class="muted">Faded months are sample figures.</span>':''}</p><div class="cols6">${months.map(x=>`<div class="${x.demo?'sample':''}"><small>${(x.a/1000).toFixed(0)}k / ${(x.b/1000).toFixed(0)}k</small><div class="pair"><i style="height:${x.a/top*100}%" title="Collections ${$$(x.a)}"></i><i style="height:${x.b/top*100}%" title="Expenses ${$$(x.b)}"></i></div>${x.m}</div>`).join('')}</div></div><p></p>`+
 cards([donut('Expenses by category',Object.entries(cat),$$(sum(Object.values(cat),x=>x))),donut('Invoice status',[['Received',got],['Outstanding',s.due]],Math.round(got/(got+s.due||1)*100)+'%'),`<div class="card"><h3>Needs attention</h3>${alerts().map(([n,t,p])=>btn(n+' '+t,`go('${p}')`)).join(' ')||'All clear.'}</div>`,`<div class="card"><h3>Recent activity</h3>${S.log.slice(0,5).map(l=>`<div>${esc(l.m)}</div>`).join('')}</div>`])};
 S.lead=S.lead||[];
 Object.assign(A,{
-addLead:()=>form('New website enquiry',[['n','Name'],['ph','Phone','tel'],['room','Room type',['2 sharing','3 sharing','4 sharing']],['date','Visit date','date',TODAY]],v=>{S.lead.push({id:nid(S.lead),...v,st:'New'});log('Resident','Enquiry from '+v.n)}),
+addLead:()=>form('New website enquiry',[['n','Name'],['ph','Phone','tel'],['room','Room type',['2 sharing','3 sharing','4 sharing']],['p','Property',props()],['date','Visit date','date',TODAY]],v=>{S.lead.push({id:nid(S.lead),...v,p:+v.p,st:'New'});log('Resident','Enquiry from '+v.n)}),
 lead:(id,st)=>act(()=>{by('lead',id).st=st;log('Resident','Enquiry marked '+st)}),
 share:()=>copy(document.querySelector('#sum').innerText)});
 Object.assign(V,{
-Enquiries:()=>add('Add enquiry','A.addLead()')+table('Name,Phone,Room,Visit date,Status,Actions',S.lead.map(x=>[esc(x.n),esc(x.ph),esc(x.room),esc(x.date),x.st,x.st=='Joined'||x.st=='Closed'?'':btn('Visited',`A.lead(${x.id},'Visited')`)+btn('Joined',`A.lead(${x.id},'Joined')`)+btn('Close',`A.lead(${x.id},'Closed')`)])),
+Enquiries:()=>add('Add enquiry','A.addLead()')+table('Name,Phone,Room,Visit date,Status,Actions',S.lead.filter(x=>!x.p||inP(x.p)).map(x=>[esc(x.n),esc(x.ph),esc(x.room),esc(x.date),x.st,x.st=='Joined'||x.st=='Closed'?'':btn('Visited',`A.lead(${x.id},'Visited')`)+btn('Joined',`A.lead(${x.id},'Joined')`)+btn('Close',`A.lead(${x.id},'Closed')`)])),
 'Daily summary':()=>{const s=stats(),got=sum(S.pay.filter(p=>p.d==TODAY&&!p.rev&&p.m!='Deposit'&&resIn(by('inv',p.inv).res)),p=>p.amt);return add('Copy to share','A.share()')+`<div class="card" id="sum"><h3>Summary for ${TODAY}</h3><p>Beds filled: ${s.used} of ${s.beds}</p><p>Collected today: ${$$(got)}</p><p>Total dues: ${$$(s.due)}</p>${alerts().map(([n,t])=>`<p>${n} ${t}</p>`).join('')}</div>`}});
 groups.Workspace.push('Daily summary','Enquiries');R.Owner.push('Daily summary','Enquiries');R['Property manager'].push('Daily summary','Enquiries');R['Front desk'].push('Enquiries');E.Enquiries=icon.Enquiries='📞';E['Daily summary']=icon['Daily summary']='🗒️';
 const MENU=[['Idli, sambar, coconut chutney','Rice, tomato dal, beans poriyal, curd','Chapati, paneer butter masala, rice'],['Vegetable upma, peanut chutney','Sambar rice, potato fry, papad','Jeera rice, dal tadka, egg curry'],['Masala dosa, sambar','Rice, palak dal, cabbage curry, rasam','Roti, chana masala, curd rice'],['Poha, boiled egg or banana','Vegetable pulao, raita, gutti vankaya','Chapati, mixed vegetable kurma, rice'],['Puri, aloo curry','Lemon rice, bendakaya fry, curd','Veg fried rice, gobi Manchurian'],['Pongal, vada, chutney','Rice, dosakaya dal, carrot fry, buttermilk','Phulka, rajma, rice'],['Pesarattu, ginger chutney','Chicken or paneer biryani, raita, sweet','Curd rice, pickle, light curry']];
@@ -206,136 +213,9 @@ const roll0=V['Night attendance'];V['Night attendance']=()=>btn('Mark all unmark
 const base6=render;render=()=>{base6();if(!role){$('.login h1').innerHTML=LOGO+'NivasDesk';return}
 document.querySelectorAll('td').forEach(td=>{const b=td.querySelectorAll(':scope>button:not(.link)');if(b.length<2||td.textContent.includes('\u2212'))return;td.classList.add('acts');b.forEach(x=>{const t=x.textContent;x.classList.add('act',/Collect|^In$|Approve|Confirm|Pay|Visited|Joined|Check in/.test(t)?'good':/Late|^Out$|Reject|Cancel|Close|Reverse/.test(t)?'warnb':'info');const m=(x.getAttribute('onclick')||'').match(/roll\((\d+)/);if(m&&S.roll[TODAY]?.[m[1]]==t)x.classList.add('sel')})});
 document.querySelectorAll('.card>h3').forEach(h=>{if(h.textContent=='Needs attention')h.parentNode.classList.add('attn')})};
-
-const savedERPTheme=localStorage.erpTheme;
-if(savedERPTheme==='light'||savedERPTheme==='dark')document.documentElement.dataset.theme=savedERPTheme;
-const currentTheme=theme;
-theme=()=>{currentTheme();localStorage.erpTheme=document.documentElement.dataset.theme||''};
-
-function enhanceERP(){
-  if(!role)return;
-  const nav=$('nav'),app=$('#app');
-  if(nav&&!nav.querySelector('#erpCollapse')){
-    nav.insertAdjacentHTML('beforeend','<button id="erpCollapse" aria-label="Collapse navigation"></button>');
-  }
-  $('#erpCollapse')?.addEventListener('click',()=>{
-    app.classList.toggle('erp-collapsed');
-    localStorage.erpCollapsed=app.classList.contains('erp-collapsed')?'1':'';
-  });
-  if(localStorage.erpCollapsed==='1')app.classList.add('erp-collapsed');
-  if(localStorage.erpCompact==='1')app.classList.add('compact');
-  const bar=$('.bar');
-  if(bar&&!bar.querySelector('.live-state')){
-    bar.insertAdjacentHTML('beforeend','<span class="live-state" title="Server connection is active"><i></i> Live</span>');
-  }
-  if(bar&&!bar.querySelector('.command-trigger')){
-    bar.insertAdjacentHTML('beforeend','<button class="command-trigger" onclick="openCommands()" aria-label="Open command menu">Quick actions <kbd>⌘K</kbd></button>');
-  }
-  if(!document.querySelector('#commandPalette')){
-    document.body.insertAdjacentHTML('beforeend','<div class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Quick actions"><div class="command-dialog"><input id="commandSearch" placeholder="Search pages and actions..." autocomplete="off"><div class="command-list" id="commandList"></div></div></div>');
-  }
-  if(!document.querySelector('#activityDrawer')){
-    document.body.insertAdjacentHTML('beforeend','<aside id="activityDrawer" class="activity-drawer" aria-label="Activity panel"><div class="activity-head"><div><span>Activity</span><h3>Recent updates</h3></div><button onclick="toggleActivity()" aria-label="Close activity panel">×</button></div><div class="activity-list">'+S.log.slice(0,8).map(l=>`<article><i></i><div><b>${esc(l.cat)}</b><p>${esc(l.m)}</p><small>${esc(l.d)}</small></div></article>`).join('')+'</div><button class="activity-clear" onclick="toggleActivity()">Close activity</button></aside><div id="activityShade" class="activity-shade" onclick="toggleActivity()"></div>');
-  }
-  if(bar&&!bar.querySelector('.activity-trigger')){
-    bar.insertAdjacentHTML('beforeend','<button class="activity-trigger" onclick="toggleActivity()" aria-label="Open activity panel">Activity <span>'+Math.min(9,alerts().length)+'</span></button>');
-  }
-  if(bar&&!bar.querySelector('.premium-tools')){
-    bar.insertAdjacentHTML('beforeend','<div class="premium-tools"><select id="erpStatusFilter" aria-label="Filter visible rows"><option value="">All statuses</option><option>Paid</option><option>Pending</option><option>Active</option><option>Open</option><option>Resolved</option></select><button onclick="toggleERPDensity()" id="erpDensity" title="Toggle comfortable/compact rows">Density</button><button onclick="window.print()" title="Print or save report">Print</button></div>');
-  }
-  const statusFilter=$('#erpStatusFilter');
-  statusFilter?.addEventListener('change',()=>filterERPRows(statusFilter.value));
-  if(page==='Overview'){
-    const main=$('main');
-    if(main&&!main.querySelector('.overview-toolbar')){
-      $('.hero')?.insertAdjacentHTML('afterend','<div class="overview-toolbar"><div><span class="live-dot"></span><b>Operations live</b><small>Today · '+TODAY+'</small></div><div class="overview-filters"><button class="on" onclick="setERPRange(this,\'Today\')">Today</button><button onclick="setERPRange(this,\'7 days\')">7 days</button><button onclick="setERPRange(this,\'30 days\')">30 days</button><button class="toolbar-refresh" onclick="refreshERP()">↻ Refresh</button></div></div>');
-    }
-  }
-}
-
-function toggleActivity(){
-  const drawer=$('#activityDrawer'),shade=$('#activityShade');
-  if(!drawer)return;
-  drawer.classList.toggle('open');
-  shade.classList.toggle('open');
-}
-function setERPRange(button,label){
-  button.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
-  button.classList.add('on');
-  showERPToast('Dashboard range set to '+label);
-}
-function refreshERP(){
-  if(typeof sync==='function')sync();
-  showERPToast('Dashboard refreshed');
-}
-function showERPToast(message){
-  let toast=$('#erpToast');
-  if(!toast){document.body.insertAdjacentHTML('beforeend','<div id="erpToast" class="erp-toast" role="status"></div>');toast=$('#erpToast')}
-  toast.textContent=message;
-  toast.classList.add('show');
-  clearTimeout(window.erpToastTimer);
-  window.erpToastTimer=setTimeout(()=>toast.classList.remove('show'),2200);
-}
-
-function openCommands(){
-  const palette=$('#commandPalette'),search=$('#commandSearch');
-  if(!palette)return;
-  palette.classList.add('open');
-  renderCommandItems('');
-  search.focus();
-  search.select();
-}
-function closeCommands(){
-  const palette=$('#commandPalette');
-  if(palette)palette.classList.remove('open');
-}
-function filterERPRows(status){
-  document.querySelectorAll('main table tr').forEach((row,index)=>{
-    if(index===0)return;
-    row.style.display=!status||row.textContent.toLower?.().includes(status.toLower())?'':'none';
-  });
-}
-function toggleERPDensity(){
-  const app=$('#app');
-  app?.classList.toggle('compact');
-  localStorage.erpCompact=app?.classList.contains('compact')?'1':'';
-  showERPToast(app?.classList.contains('compact')?'Compact table density':'Comfortable table density');
-}
-function renderCommandItems(query){
-  const list=$('#commandList');
-  if(!list)return;
-  const pages=R[role].filter(p=>p!='Home').filter(p=>p.toLowerCase().includes(query.toLower()));
-  const actions=[
-    ['Add resident','A.addRes()','Create a resident record'],
-    ['New booking','A.addBook()','Hold a bed'],
-    ['Log complaint','A.addTick()','Create a maintenance ticket'],
-    ['Post notice','A.addNote()','Send a resident notice']
-  ].filter(a=>a[0].toLowerCase().includes(query.toLower()));
-  const items=[
-    ...pages.map(p=>[p,`go('${p.replace(/'/g,"\\'")}')`,`Open ${p}`]),
-    ...actions
-  ];
-  list.innerHTML=items.length?items.map(([name,action,description])=>`<button class="command-item" onclick="closeCommands();${action}"><span>${E[name]||'•'} ${esc(name)}</span><span>${esc(description)}</span></button>`).join(''):'<div class="command-empty">No matching pages or actions</div>';
-}
-document.addEventListener('click',e=>{
-  if(e.target.id==='commandPalette')closeCommands();
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')closeCommands();
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
-    e.preventDefault();openCommands();
-  }
-});
-document.addEventListener('input',e=>{
-  if(e.target.id==='commandSearch')renderCommandItems(e.target.value.trim());
-});
-
-const baseERP=render;
-render=()=>{baseERP();enhanceERP()};
-addEventListener('keydown',e=>{
-  if(!role)return;
-  const editing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const search=$('.bar input[aria-label="Find resident"],.bar input[aria-label="Search tables"]');search?.focus()}
-  if(e.key==='/'&&!editing){e.preventDefault();const search=$('.bar input[aria-label="Find resident"],.bar input[aria-label="Search tables"]');search?.focus()}
-});
+render();
+A.print=()=>window.print();
+const withPrint=render;render=()=>{withPrint();if(role&&['Reports','Daily summary'].includes(page))$('.bar').insertAdjacentHTML('beforeend',btn('Print / PDF','A.print()'))};
+groups.Governance.push('User accounts');R.Owner.push('User accounts');E['User accounts']='👥';
+V['User accounts']=()=>btn('Create account','A.createAccount()','p')+'<p></p><div id="account-list" class="scroll">Loading accounts…</div>';
 render();
